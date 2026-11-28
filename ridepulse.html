@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ridepulse prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f6f5;--card:#fff;--ink:#0d2b2e;--mut:#5d7679;--line:#d6e2e1;--pulse:#0a9d7f;--amber:#f5a300;--red:#d9462f;--onp:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#081a1c;--card:#10282b;--ink:#e8f4f2;--mut:#8fb0b3;--line:#1e3d40;--pulse:#2fd1ae;--onp:#052a22}}
+:root[data-theme="dark"]{--bg:#081a1c;--card:#10282b;--ink:#e8f4f2;--mut:#8fb0b3;--line:#1e3d40;--pulse:#2fd1ae;--onp:#052a22}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4}
+.app{max-width:440px;margin:0 auto;min-height:100vh;padding:0 16px 96px}
+header{padding:18px 0 10px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--pulse);box-shadow:0 0 0 0 var(--pulse);animation:p 2s infinite}
+@keyframes p{70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.role{display:flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px}
+.role button{border:0;background:none;color:var(--mut);font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;cursor:pointer}
+.role button.on{background:var(--ink);color:var(--bg)}
+h1{font-size:28px;line-height:1.1;margin:8px 0 4px;letter-spacing:-.8px}
+p.sub{margin:0 0 14px;color:var(--mut);font-size:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;cursor:pointer}
+.chip.on{background:var(--pulse);color:var(--onp);border-color:var(--pulse)}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;display:block;width:100%;text-align:left;font:inherit;color:inherit}
+.ev:focus-visible,.chip:focus-visible,button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ev h3{margin:0;font-size:17px;letter-spacing:-.3px}
+.meta{font-size:13px;color:var(--mut);margin-top:2px}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.tag.ok{color:var(--pulse);border-color:var(--pulse)}.tag.pend{color:var(--amber);border-color:var(--amber)}
+.live{color:var(--red);font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 4px;display:flex}
+.bar i{display:block;height:100%}
+.legend{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.back{border:0;background:none;color:var(--mut);font:inherit;padding:8px 0;cursor:pointer}
+.radar{background:radial-gradient(circle at center,color-mix(in srgb,var(--pulse) 14%,var(--card)),var(--card));border:1px solid var(--line);border-radius:18px;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat b{font-size:24px;display:block;letter-spacing:-.5px}.stat span{font-size:12px;color:var(--mut)}
+.btn{width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:600;background:var(--pulse);color:var(--onp);cursor:pointer;margin-top:8px}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.apps{display:flex;gap:8px}.apps .btn{margin-top:4px;font-size:14px}
+.note{font-size:12px;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input,select{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.proof{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:6px;font-size:14px}
+.proof input{display:none}.proof span.s{margin-left:auto;font-size:12px;color:var(--mut)}.proof.done span.s{color:var(--pulse)}
+.sw{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.tg{width:52px;height:30px;border-radius:99px;background:var(--line);border:0;position:relative;cursor:pointer}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.tg.on{background:var(--pulse)}.tg.on:after{left:25px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+nav div{max-width:440px;margin:0 auto;display:flex}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:12px;padding:6px;cursor:pointer}
+nav button.on{color:var(--pulse);font-weight:700}
+nav svg{display:block;margin:0 auto 2px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;max-width:90%}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav><div id="nav"></div></nav>
+<script>
+var role='customer',tab='home',filter='All',sel=null,online=false,driverEv=null,toast='',tick=0;
+var events=[
+{id:1,t:'Technova night 2026',type:'College',place:'GITAM campus, Visakhapatnam',s:'6:00 PM',e:'11:30 PM',need:40,have:12,v:1},
+{id:2,t:'Reddy–Lakshmi wedding reception',type:'Family',place:'Sri Venkateswara Banquet Hall',s:'7:00 PM',e:'12:00 AM',need:25,have:6,v:1},
+{id:3,t:'Annual day: Sunrise School',type:'School',place:'Sunrise School auditorium',s:'4:00 PM',e:'8:00 PM',need:15,have:9,v:1},
+{id:4,t:'Grama Jatara festival',type:'Village',place:'Rasapudipalem village ground',s:'5:00 PM',e:'1:00 AM',need:30,have:3,v:1},
+{id:5,t:'Company townhall and dinner',type:'Official',place:'Hotel Gateway Convention',s:'6:30 PM',e:'10:30 PM',need:10,have:10,v:1}];
+var types=['All','College','Family','School','Village','Official'];
+var proofs={poster:0,invite:0,sign:0};
+function $(i){return document.getElementById(i)}
+function gap(e){return Math.max(e.need-e.have,0)}
+function level(e){var g=gap(e)/e.need;return g>.5?['High demand','var(--red)']:g>.2?['Medium','var(--amber)']:['Covered','var(--pulse)']}
+function card(e){var l=level(e);
+return '<button class="ev" data-ev="'+e.id+'"><div class="row"><div><h3>'+e.t+'</h3><div class="meta">'+e.place+'</div></div><span class="tag '+(e.v?'ok':'pend')+'">'+(e.v?'Verified':'Pending')+'</span></div>'+
+'<div class="meta" style="margin-top:8px">'+e.s+' to '+e.e+' &nbsp;·&nbsp; <span style="color:'+l[1]+';font-weight:600">'+l[0]+'</span></div>'+
+'<div class="bar"><i style="width:'+Math.min(e.have/e.need*100,100)+'%;background:var(--pulse)"></i></div>'+
+'<div class="legend"><span>'+e.have+' drivers available</span><span>'+e.need+' taxis needed</span></div></button>'}
+function radar(e){var n=Math.min(e.have,14),d='',i;
+for(i=0;i<n;i++){var a=(i*2.399+tick*.015*(i%2?1:-1)),r=.2+((i*37)%70)/100,x=150+Math.cos(a)*r*125,y=150+Math.sin(a)*r*125;
+d+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6" fill="var(--amber)" stroke="var(--card)" stroke-width="2"/>'}
+return '<svg class="radar" viewBox="0 0 300 300" width="100%" role="img" aria-label="Drivers within 1 km of the venue"><circle cx="150" cy="150" r="125" fill="none" stroke="var(--pulse)" stroke-dasharray="4 4"/><circle cx="150" cy="150" r="62" fill="none" stroke="var(--line)"/>'+
+'<circle cx="150" cy="150" r="16" fill="var(--pulse)" opacity=".25"><animate attributeName="r" values="10;60" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".4;0" dur="2.4s" repeatCount="indefinite"/></circle>'+
+'<circle cx="150" cy="150" r="9" fill="var(--pulse)"/><text x="150" y="285" text-anchor="middle" font-size="11" fill="var(--mut)">1 km radius around venue</text>'+d+'</svg>'}
+function home(){var list=events.filter(function(e){return filter=='All'||e.type==filter});
+var h=role=='driver'?'Where taxis are needed':'Events happening near you';
+var s=role=='driver'?'Head to the highest-demand venue and be there when it ends.':'See the crowd, the end time and how many drivers are waiting.';
+return '<h1>'+h+'</h1><p class="sub">'+s+'</p><div class="chips">'+types.map(function(t){return '<button class="chip'+(t==filter?' on':'')+'" data-f="'+t+'">'+t+'</button>'}).join('')+'</div>'+(list.length?list.map(card).join(''):'<p class="sub">No events in this category yet. Add one from the Add event tab.</p>')}
+function detail(){var e=events.filter(function(x){return x.id==sel})[0],l=level(e);
+var h='<button class="back" data-back="1">Back to events</button><h1>'+e.t+'</h1><p class="sub">'+e.place+' · '+e.s+' to '+e.e+'</p>'+radar(e)+
+'<div class="stats"><div class="stat"><b>'+e.need+'</b><span>taxis needed</span></div><div class="stat"><b>'+e.have+'</b><span>drivers nearby</span></div><div class="stat"><b style="color:'+l[1]+'">'+gap(e)+'</b><span>still short</span></div></div>';
+if(role=='customer'){h+='<div class="note">Ridepulse does not book rides. It shows how many drivers are waiting near the venue so you know your odds. Book in your usual app.</div><div class="apps"><button class="btn alt" data-app="Uber">Open Uber</button><button class="btn alt" data-app="Rapido">Open Rapido</button><button class="btn alt" data-app="Ola">Open Ola</button></div><button class="btn" data-remind="1">Remind me 15 min before it ends</button>'}
+else{h+='<div class="note">Event ends at '+e.e+'. Drivers who arrive 20 minutes early get the first pick of riders.</div><button class="btn" data-go="'+e.id+'">'+(driverEv==e.id?'You are listed here':'I am heading here')+'</button>'}
+return h}
+function driver(){var e=events.filter(function(x){return x.id==driverEv})[0];
+return '<h1>Driver status</h1><p class="sub">Tell riders you are nearby. Your location is shared only while this is on.</p><div class="sw"><div><b>'+(online?'Available near events':'Offline')+'</b><div class="meta">Visible within 1 km of a venue</div></div><button class="tg'+(online?' on':'')+'" data-tg="1" aria-label="Toggle availability" aria-pressed="'+online+'"></button></div>'+
+(online?(e?'<div class="note">Listed at: <b>'+e.t+'</b></div>':'<div class="note">Pick an event from Home and tap "I am heading here".</div>'):'')+
+'<div class="stats"><div class="stat"><b>'+events.reduce(function(a,e){return a+gap(e)},0)+'</b><span>open slots today</span></div><div class="stat"><b>4</b><span>events live</span></div><div class="stat"><b>1 km</b><span>pickup zone</span></div></div>'}
+function add(){var ok=proofs.poster||proofs.invite||proofs.sign;
+function pf(k,l){return '<label class="proof'+(proofs[k]?' done':'')+'"><input type="file" data-pf="'+k+'" accept="image/*,.pdf">'+l+'<span class="s">'+(proofs[k]?'Added':'Upload')+'</span></label>'}
+return '<h1>Add an event</h1><p class="sub">Drivers see it after we verify your proof.</p><label>Event name</label><input id="n" placeholder="e.g. Annual college fest">'+
+'<label>Type</label><select id="ty">'+types.slice(1).map(function(t){return '<option>'+t+'</option>'}).join('')+'<option>Other</option></select><label>Venue</label><input id="pl" placeholder="Hall, village or campus">'+
+'<div class="two"><div><label>Starts</label><input id="s" type="time" value="18:00"></div><div><label>Ends</label><input id="e" type="time" value="23:00"></div></div>'+
+'<label>Expected guests</label><input id="g" type="number" value="200" min="1">'+
+'<label>Proof of event (at least one)</label>'+pf('poster','Event poster')+pf('invite','Invitation card')+pf('sign','Signed letter with stamp')+
+'<button class="btn" data-sub="1"'+(ok?'':' style="opacity:.5"')+'>Submit for verification</button>'}
+function fmt(t){var p=t.split(':'),h=+p[0],a=h>=12?'PM':'AM';h=h%12||12;return h+':'+p[1]+' '+a}
+function render(){var c=$('app'),b='';
+b+='<header><div class="logo"><span class="dot"></span>Ridepulse</div><div class="role"><button data-r="customer" class="'+(role=='customer'?'on':'')+'">Rider</button><button data-r="driver" class="'+(role=='driver'?'on':'')+'">Driver</button></div></header>';
+if(sel&&tab=='home')b+=detail();else if(tab=='home')b+=home();else if(tab=='me')b+=role=='driver'?driver():'<h1>Your alerts</h1><p class="sub">Reminders you set for event end times show up here.</p><div class="note">No reminders yet. Open an event and tap Remind me.</div>';else b+=add();
+if(toast)b+='<div class="toast" role="status">'+toast+'</div>';
+c.innerHTML=b;
+var ic={home:'<path d="M3 11l9-8 9 8v9H3z" fill="none" stroke="currentColor" stroke-width="2"/>',add:'<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2"/>',me:'<circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-5 15-5 16 0" fill="none" stroke="currentColor" stroke-width="2"/>'};
+var lb={home:'Events',add:'Add event',me:role=='driver'?'My status':'Alerts'};
+$('nav').innerHTML=['home','add','me'].map(function(k){return '<button data-t="'+k+'" class="'+(tab==k?'on':'')+'"><svg width="22" height="22" viewBox="0 0 24 24">'+ic[k]+'</svg>'+lb[k]+'</button>'}).join('')}
+function say(m){toast=m;render();setTimeout(function(){toast='';render()},2200)}
+document.addEventListener('click',function(ev){var t=ev.target.closest('[data-ev],[data-f],[data-r],[data-t],[data-back],[data-app],[data-remind],[data-go],[data-tg],[data-sub]');if(!t)return;var d=t.dataset;
+if(d.ev){sel=+d.ev;tab='home'}else if(d.f)filter=d.f;else if(d.r){role=d.r;sel=null}else if(d.t){tab=d.t;sel=null}else if(d.back)sel=null;
+else if(d.app)return say('Opening '+d.app+'. Check the pickup zone near the venue gate.');
+else if(d.remind)return say('Reminder set. We will nudge you before it ends.');
+else if(d.go){driverEv=+d.go;online=true;return say('You are now listed at this event.')}
+else if(d.tg){online=!online;if(!online)driverEv=null}
+else if(d.sub){if(!(proofs.poster||proofs.invite||proofs.sign))return say('Add at least one proof to continue.');
+var n=$('n').value.trim()||'Untitled event',pl=$('pl').value.trim()||'Venue to be confirmed';
+events.unshift({id:Date.now(),t:n,type:$('ty').value,place:pl,s:fmt($('s').value),e:fmt($('e').value),need:Math.max(2,Math.round($('g').value/6)),have:0,v:0});
+proofs={poster:0,invite:0,sign:0};tab='home';filter='All';return say('Submitted. It will show as Pending until verified.')}
+render()});
+document.addEventListener('change',function(ev){var k=ev.target.dataset.pf;if(k&&ev.target.files.length){proofs[k]=1;var n=$('n')?$('n').value:'';render()}});
+setInterval(function(){tick++;if(sel&&tab=='home'){var s=document.querySelector('.radar');if(s)s.outerHTML=radar(events.filter(function(x){return x.id==sel})[0])}},120);
+render();
+</script>
+</body>
+</html>
