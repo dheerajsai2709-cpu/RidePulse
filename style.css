@@ -1,0 +1,375 @@
+/* =====================================================================
+   Ridepulse - style.css
+   1. Design tokens (colors, fonts, radius)   5. Event cards + demand bar
+   2. Base + layout                           6. Radar, stats, buttons
+   3. Header, role switch, logo               7. Forms + proof upload
+   4. Filter chips                            8. Driver toggle, nav, toast
+   9. Voice (mic, bubble, help sheet)         10. Motion + accessibility
+   ===================================================================== */
+
+/* ---------- 1. DESIGN TOKENS ---------- */
+:root {
+  /* Light theme (default) */
+  --bg: #f2f6f5;      /* page background */
+  --card: #ffffff;    /* cards, inputs, nav */
+  --ink: #0d2b2e;     /* main text, dark teal-black */
+  --mut: #5d7679;     /* secondary text */
+  --line: #d6e2e1;    /* borders, empty bars */
+  --pulse: #0a9d7f;   /* brand green: verified, covered, primary buttons */
+  --amber: #f5a300;   /* taxi / driver dots, "medium" demand */
+  --red: #d9462f;     /* high demand, live, listening */
+  --onp: #ffffff;     /* text placed on --pulse */
+
+  /* Fonts */
+  --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Shape + spacing */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --gap: 10px;
+  --maxw: 440px;      /* phone-width column on desktop */
+
+  /* Keep content clear of phone notches / home bar */
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Dark theme: follows the device unless the page is forced light */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #081a1c;
+    --card: #10282b;
+    --ink: #e8f4f2;
+    --mut: #8fb0b3;
+    --line: #1e3d40;
+    --pulse: #2fd1ae;
+    --onp: #052a22;
+  }
+}
+/* Manual override: <html data-theme="dark"> */
+:root[data-theme="dark"] {
+  --bg: #081a1c;
+  --card: #10282b;
+  --ink: #e8f4f2;
+  --mut: #8fb0b3;
+  --line: #1e3d40;
+  --pulse: #2fd1ae;
+  --onp: #052a22;
+}
+
+/* ---------- 2. BASE + LAYOUT ---------- */
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.4;
+}
+
+.app {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 0 16px 96px;   /* bottom space so the nav bar never covers content */
+}
+
+h1 { font-size: 28px; line-height: 1.1; margin: 8px 0 4px; letter-spacing: -0.8px; }
+p.sub { margin: 0 0 14px; color: var(--mut); font-size: 14px; }
+
+/* ---------- 3. HEADER, ROLE SWITCH, LOGO ---------- */
+header {
+  padding: 18px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Pulsing dot next to the logo */
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--pulse);
+  box-shadow: 0 0 0 0 var(--pulse);
+  animation: p 2s infinite;
+}
+@keyframes p {
+  70%  { box-shadow: 0 0 0 12px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* Rider / Driver pill switch */
+.role {
+  display: flex;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 3px;
+}
+.role button {
+  border: 0;
+  background: none;
+  color: var(--mut);
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  cursor: pointer;
+}
+.role button.on { background: var(--ink); color: var(--bg); }
+
+/* ---------- 4. FILTER CHIPS ---------- */
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; }
+.chip {
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  cursor: pointer;
+}
+.chip.on { background: var(--pulse); color: var(--onp); border-color: var(--pulse); }
+
+/* ---------- 5. EVENT CARDS + DEMAND BAR ---------- */
+.ev {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px;
+  margin-bottom: var(--gap);
+  cursor: pointer;
+}
+.row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.ev h3 { margin: 0; font-size: 17px; letter-spacing: -0.3px; }
+.meta { font-size: 13px; color: var(--mut); margin-top: 2px; }
+
+.tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  color: var(--mut);
+  white-space: nowrap;
+}
+.tag.ok   { color: var(--pulse); border-color: var(--pulse); }  /* Verified */
+.tag.pend { color: var(--amber); border-color: var(--amber); }  /* Pending */
+.live { color: var(--red); font-weight: 600; }
+
+/* Drivers available vs taxis needed */
+.bar { height: 8px; background: var(--line); border-radius: 9px; overflow: hidden; margin: 10px 0 4px; display: flex; }
+.bar i { display: block; height: 100%; }
+.legend { display: flex; justify-content: space-between; font-size: 12px; color: var(--mut); }
+
+.back { border: 0; background: none; color: var(--mut); font: inherit; padding: 8px 0; cursor: pointer; }
+
+/* ---------- 6. RADAR, STATS, BUTTONS ---------- */
+.radar {
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--pulse) 14%, var(--card)), var(--card));
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  margin: 10px 0;
+}
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.stat b { font-size: 24px; display: block; letter-spacing: -0.5px; }
+.stat span { font-size: 12px; color: var(--mut); }
+
+.btn {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  padding: 13px;
+  font: inherit;
+  font-weight: 600;
+  background: var(--pulse);
+  color: var(--onp);
+  cursor: pointer;
+  margin-top: 8px;
+}
+.btn.alt { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.apps { display: flex; gap: 8px; }          /* Uber / Rapido / Ola row */
+.apps .btn { margin-top: 4px; font-size: 14px; }
+
+.note {
+  font-size: 12px;
+  color: var(--mut);
+  background: var(--card);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  margin: 8px 0;
+}
+
+/* ---------- 7. FORMS + PROOF UPLOAD ---------- */
+label { display: block; font-size: 13px; color: var(--mut); margin: 12px 0 4px; }
+input, select {
+  width: 100%;
+  font: inherit;
+  padding: 11px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.proof {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 9px 10px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.proof input { display: none; }             /* real file input is hidden; the label is the button */
+.proof span.s { margin-left: auto; font-size: 12px; color: var(--mut); }
+.proof.done span.s { color: var(--pulse); }
+
+/* ---------- 8. DRIVER TOGGLE, BOTTOM NAV, TOAST ---------- */
+.sw {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px;
+  margin: 10px 0;
+}
+.tg { width: 52px; height: 30px; border-radius: 99px; background: var(--line); border: 0; position: relative; cursor: pointer; }
+.tg::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  transition: 0.2s;
+}
+.tg.on { background: var(--pulse); }
+.tg.on::after { left: 25px; }
+
+nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+nav div { max-width: var(--maxw); margin: 0 auto; display: flex; }
+nav button { flex: 1; border: 0; background: none; color: var(--mut); font: inherit; font-size: 12px; padding: 6px; cursor: pointer; }
+nav button.on { color: var(--pulse); font-weight: 700; }
+nav svg { display: block; margin: 0 auto 2px; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 99px;
+  font-size: 14px;
+  max-width: 90%;
+}
+
+/* ---------- 9. VOICE: MIC BUTTON, BUBBLE, HELP SHEET ---------- */
+.mic {
+  position: fixed;
+  right: 16px;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--ink);
+  color: var(--bg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  z-index: 20;
+}
+.mic.on { background: var(--red); color: #fff; animation: p 1.2s infinite; }  /* listening */
+
+.say {                                        /* "You said..." bubble */
+  position: fixed;
+  left: 16px;
+  right: 84px;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  max-width: 340px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  font-size: 14px;
+  z-index: 20;
+  display: none;
+}
+.say small { display: block; color: var(--mut); font-size: 12px; margin-bottom: 2px; }
+
+.help {                                       /* command list bottom sheet */
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 30;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.help div {
+  background: var(--card);
+  color: var(--ink);
+  width: 100%;
+  max-width: var(--maxw);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  padding: 18px 18px 28px;
+  font-size: 14px;
+}
+.help h3 { margin: 0 0 8px; font-size: 18px; }
+.help li { margin: 4px 0; }
+.help button { margin-top: 10px; }
+
+/* ---------- 10. MOTION + ACCESSIBILITY ---------- */
+:focus-visible { outline: 2px solid var(--pulse); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dot, .mic.on { animation: none; }
+  .tg::after { transition: none; }
+}
+
+/* Bigger screens: keep the phone-style column centred with breathing room */
+@media (min-width: 700px) {
+  .app { border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+}
